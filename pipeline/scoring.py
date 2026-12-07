@@ -133,6 +133,7 @@ def attach_expected_return_signals(merged, LAST_GW, min_minutes=MIN_MINUTES):
 
     merged["current_x_fpl_p90"] = merged.apply(expected_fpl_p90, axis=1).fillna(0)
     x_fpl_median = merged["current_x_fpl_p90"].median()
+    
     merged["current_x_fpl_p90"] = x_fpl_median + (merged["current_x_fpl_p90"] - x_fpl_median) * np.sqrt(merged["minutes_factor"])
 
     merged["bps_GW"] = merged["bps"] / LAST_GW
@@ -152,8 +153,8 @@ def attach_expected_return_signals(merged, LAST_GW, min_minutes=MIN_MINUTES):
 
     #TODO bake the set piece score into secondary position_score function
 
-    w_current = 0.9
-    w_last = 0.1
+    w_last = 0.10 * max(0, 1 - LAST_GW / 20)
+    w_current = 1 - w_last
 
     merged["overall_expected_return"] = (
         w_current * (
@@ -196,18 +197,58 @@ def attach_expected_return_signals(merged, LAST_GW, min_minutes=MIN_MINUTES):
 
     ### BUY LOW / SELL HIGH SIGNALS
 
-    A = merged["current_x_fpl_p90_scaled"] - merged["points_per_game_scaled"]       # underlying vs actual this season
-    B = (merged["last_points_per_game_scaled"] - merged["points_per_game_scaled"])  # last year's level vs actual
-    B = B.where(merged["last_minutes"] >= 900)                                      # ignore thin last-year samples
+    season_minutes = merged["minutes"].clip(lower=90)
+    season_attacking_over = ((merged["goals_scored"] + merged["assists"]) / season_minutes * 90
+                             - merged["expected_goal_involvements_per_90"])
+    form_attacking_over = merged["form_goals_p90"] + merged["form_assists_p90"] - merged["form_xgi_p90"]
 
-    last_weight = 0.2
-    merged["buy_low"]   = np.where(B.notna(), (1 - last_weight) * A + last_weight * B, A)
+    season_defensive_over = merged["expected_goals_conceded_per_90"] - merged["goals_conceded_per_90"]
+    form_defensive_over = merged["form_xgc_p90"] - merged["form_gc_p90"]
+    
+    baseline_trust = merged["minutes"] / (merged["minutes"] + 1800)    # half-trusted after ~20 full games
+    season_attacking_over = season_attacking_over * baseline_trust
+    season_defensive_over = season_defensive_over * baseline_trust
+
+    is_attacker = merged["position"].isin(["Forward", "Midfielder"])
+    merged["form_deviation"] = np.where(is_attacker,
+                                        season_attacking_over - form_attacking_over,
+                                        season_defensive_over - form_defensive_over)
+    form_reliability = (merged["form_minutes"].fillna(0) / 90).clip(upper=1)
+    merged["form_deviation"] = merged["form_deviation"].fillna(0) * form_reliability
+    
+    form_deviation = merged.groupby(is_attacker)["form_deviation"].transform(
+        lambda group: (group - group.mean()) / (group.std() + 1e-6))
+
+    last_x_fpl_scaled = scale_global(merged, "last_x_fpl_p90")
+    points_change = merged["points_per_game_scaled"] - merged["last_points_per_game_scaled"]       # scoring more than last season?
+    underlying_change = merged["current_x_fpl_p90_scaled"] - last_x_fpl_scaled                     # underlying stats up too?
+    last_season_gap = (underlying_change - points_change).where(merged["last_minutes"] >= 900)    # ignore thin last-year samples
+    
+    form_weight, last_weight = 0.8, 0.2
+    merged["buy_low"] = np.where(last_season_gap.notna(),
+                                 form_weight * form_deviation + last_weight * last_season_gap,
+                                 form_deviation)
     merged["sell_high"] = -merged["buy_low"]
-
-    print(merged.sort_values("current_x_fpl_p90_scaled", ascending=False)
-          [["web_name", "position", "minutes", "current_x_fpl_p90", "current_x_fpl_p90_scaled"]]
-          .head(15).to_string(index=False))
+    
+    for threshold in [1.0, 1.5, 2.0, 2.5]:
+        print(threshold, (merged["buy_low"] >= threshold).sum(), (merged["sell_high"] >= threshold).sum())
+    
+    print((merged["buy_low"] >= 0.5).sum(), (merged["sell_high"] >= 0.5).sum())
+    print(merged.sort_values("buy_low", ascending=False)[["web_name", "position", "team_name", "minutes", "form_minutes", "form_deviation", "buy_low"]].head(10).to_string(index=False))
+    
+    breakdown = merged[["web_name", "position"]].assign(
+        season_over=np.where(is_attacker, season_attacking_over, season_defensive_over),
+        form_over=np.where(is_attacker, form_attacking_over, form_defensive_over),
+        reliability=form_reliability,
+        raw_deviation=merged["form_deviation"],
+        scaled_deviation=form_deviation,
+        last_season_gap=last_season_gap,
+        buy_low=merged["buy_low"],
+    )
+    print(breakdown.sort_values("buy_low", ascending=False).head(10).round(2).to_string(index=False))
+    
     return merged
+
 
 
 def assemble_board(merged):

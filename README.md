@@ -78,7 +78,7 @@ In addition to actual data like points per game (PPG), bonus point system score 
 
 ## Last season
 
-I've included last season's PPG (in addition to training on last season's matches in the goal model above) to guard against noise from the current, incomplete season. Currently the final scores take in 10% of last season's PPG.
+I've included last season's PPG (in addition to training on last season's matches in the goal model above) to guard against noise from the current, incomplete season. Currently the final scores apply a small share of last season's PPG that fades out to 0 by the end of current season.
 
 ## Two final rankings
 
@@ -91,14 +91,20 @@ Weights are currently hand-set; see `pipeline/scoring.py`.
 
 ## Buy Low/Sell High signals
 
-Used to identify potential value cases.
+Used to identify potential value cases. The signal instead looks for short-term departures from a player's own normal, not a consistent underperformer.
+
 ```
-buy_low  = 80% × (underlying stats − actual points)        → playing better than their points show
-         + 20% × (last season's PPG − this season's PPG)   → below their usual level
-           (last-season part only for players with 900+ minutes last season)```
+buy_low  = 80% × (season over/underperformance − recent over/underperformance)   → lately below his own normal
+         + 20% × (change in underlying stats − change in points vs last season)   → points lagging his underlying numbers
+           (last-season part only for players with 900+ minutes last season)
 
 sell_high = the exact opposite of buy_low
 ```
+Early in the season a player's "normal" is only partly trusted, so a hot start doesn't become the baseline.
+
+- Attackers: actual goals + assists vs expected goal involvements (xGI)
+- Defenders and keepers: goals conceded vs expected goals conceded
+- Players with few recent minutes (injured, rotating) have their signal scaled down, so absence isn't mistaken for bad luck
 
 ## Project structure
 ```

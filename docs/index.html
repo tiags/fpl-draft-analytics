@@ -212,8 +212,8 @@
             <dt>Available</dt><dd>players nobody owns, free to pick up</dd>
             <dt>60+ min/gw</dt><dd>regular starters only</dd>
             <dt>Complete mid</dt><dd>midfielders who both defend and attack</dd>
-            <dt>Buy low</dt><dd>underlying numbers or last season's level ahead of current points</dd>
-            <dt>Sell high</dt><dd>current points ahead of underlying numbers or last season's level</dd>
+            <dt>Buy low</dt><dd>recently underperforming his usual rate, likely to bounce back</dd>
+            <dt>Sell high</dt><dd>recently overperforming his usual rate, likely to cool off</dd>
           </dl>
           <h4>GW predictions</h4>
           <p>Expected goals (xG) each team should create in the match, not a predicted score.</p>
@@ -328,8 +328,8 @@
         numOr(r.xgi_p90,0)>0.2 &&
         numOr(r.mins_per_gw,0)>=60
       ))continue;
-      if(buyLowMode && numOr(r.buy_low,0) < 0.5) continue;
-      if(sellHighMode && numOr(r.sell_high,0) < 0.5) continue;
+      if(buyLowMode && numOr(r.buy_low,0) < 1) continue;
+      if(sellHighMode && numOr(r.sell_high,0) < 1.5) continue;
       shown++;
       const sh=posShort(r.position);
       const tr=document.createElement("tr");

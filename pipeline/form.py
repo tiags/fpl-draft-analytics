@@ -1,13 +1,13 @@
 """FORM SCORE."""
 import os
-
 import pandas as pd
 
 FORM_WEIGHTS = [0.5, 0.3, 0.2]          # last game first
 STAT_MAP = {"expected_goal_involvements": "form_xgi", "bonus": "form_bps",
             "defensive_contribution": "form_defcon", "event_points": "form_points",
-            "goals_conceded": "form_gc", "minutes": "form_minutes"}
-
+            "goals_conceded": "form_gc", "minutes": "form_minutes",
+            "goals_scored": "form_goals", "assists": "form_assists",
+            "expected_goals_conceded": "form_xgc"}
 
 def compute_form_score(row):
     if row["position"] == "Forward":
@@ -51,7 +51,7 @@ def build_form(GW, data_folder, weights=FORM_WEIGHTS, min_weighted_minutes=30):
         frames.append(d[["id"] + list(STAT_MAP.values())])
     fs = pd.concat(frames).groupby("id", as_index=False).sum()
     mins = fs["form_minutes"].clip(lower=min_weighted_minutes)
-    for c in ["form_points", "form_gc", "form_xgi", "form_bps", "form_defcon"]:
+    for c in ["form_points", "form_gc", "form_xgi", "form_bps", "form_defcon", "form_goals", "form_assists", "form_xgc"]:
         fs[f"{c}_p90"] = fs[c] / mins * 90
     return fs
 
