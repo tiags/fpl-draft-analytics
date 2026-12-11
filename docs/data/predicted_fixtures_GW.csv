@@ -1,7 +1,7 @@
 home_team_name,pred_home_goals,pred_away_goals,away_team_name,pred_total_goals,pred_goal_diff,attack_diff,home_attack_fixture,away_defence_fixture,away_attack_fixture,home_defence_fixture,home_weighted_attack,away_weighted_defence,away_weighted_attack,home_weighted_defence,set_play_diff,open_play_diff,home_weighted_set_play_strength,home_weighted_open_play_strength,home_weighted_set_play_defence,home_weighted_open_play_defence,away_weighted_set_play_strength,away_weighted_open_play_strength,away_weighted_set_play_defence,away_weighted_open_play_defence
-FUL,1.3,1.3,BRE,2.6,0.0,-0.1,-0.2,0.2,0.1,-0.1,0.6,-0.8,0.8,-0.7,-0.2,-0.0,0.3,0.9,-0.4,-1.1,0.5,1.1,-0.4,-1.2
-IPS,1.1,1.5,NEW,2.6,-0.3,-0.5,-0.3,0.3,0.3,-0.3,0.5,-0.6,0.6,-1.1,-0.2,-0.8,0.1,0.8,-0.4,-1.6,0.3,0.9,-0.4,-0.9
-LIV,1.7,1.0,LEE,2.7,0.7,0.0,0.2,-0.2,-0.2,0.2,0.9,-0.5,0.7,-0.7,-0.1,0.2,0.4,1.4,-0.2,-1.1,0.6,0.8,-0.2,-0.7
+FUL,1.3,1.3,BRE,2.6,0.0,-0.1,-0.1,0.1,0.1,-0.1,0.6,-0.8,0.8,-0.7,-0.2,-0.0,0.3,0.9,-0.4,-1.1,0.5,1.1,-0.4,-1.2
+LIV,1.7,1.0,LEE,2.7,0.6,0.0,0.2,-0.2,-0.2,0.2,0.9,-0.5,0.7,-0.7,-0.1,0.2,0.4,1.4,-0.2,-1.1,0.6,0.8,-0.2,-0.7
+IPS,1.2,1.4,NEW,2.6,-0.3,-0.5,-0.3,0.3,0.3,-0.3,0.5,-0.6,0.6,-1.1,-0.2,-0.8,0.1,0.8,-0.4,-1.6,0.3,0.9,-0.4,-0.9
 MCI,1.7,1.0,CHE,2.7,0.7,0.1,0.2,-0.2,-0.2,0.2,0.9,-0.6,0.8,-0.6,0.1,0.2,0.3,1.4,-0.4,-0.8,0.2,1.2,-0.4,-0.8
 ARS,1.8,1.0,BOU,2.7,0.8,-0.2,0.3,-0.3,-0.2,0.2,0.9,-0.5,1.1,-0.5,0.2,-0.4,0.3,1.3,-0.3,-0.8,0.4,1.5,-0.4,-0.6
 BHA,1.6,1.1,EVE,2.6,0.5,0.4,0.1,-0.1,-0.1,0.1,0.9,-0.8,0.7,-0.6,0.0,0.5,0.5,1.2,-0.4,-0.9,0.6,0.9,-0.5,-1.1
