@@ -13,7 +13,7 @@ from pipeline.team_scores import build_team_fixture_scores, attach_team_and_fixt
 from pipeline.last_season import attach_last_season_stats
 from pipeline.scoring import attach_minutes_factors, attach_expected_return_signals, assemble_board
 from pipeline.draft_ownership import build_all_boards
-from pipeline.board_output import enrich_and_export, print_player_debug
+from pipeline.board_output import enrich_and_export
 
 
 def main():
@@ -60,7 +60,6 @@ def main():
     all_boards = build_all_boards(config.LEAGUES)                      
     enriched = enrich_and_export(board, all_boards, LAST_GW,           
                                  output_path="docs/data/weekly_board_enriched.csv")
-    print_player_debug(merged)
     return enriched
 
 if __name__ == "__main__":

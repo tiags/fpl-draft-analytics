@@ -20,7 +20,7 @@ LEAGUES = {
         "format": "classic",
         "known_taken": {557, 565, 572, 579, 82, 181, 659, 561, 408, 374, 634, 174, 650, 567, 93, 639},  
         "known_mine":  {452, 560},
-        "known_available": {608}    
+        "known_available": {608}
     },
     "highs_and_dalots": {
         "name": "Dalot",
@@ -28,8 +28,8 @@ LEAGUES = {
         "league_id": 6544,
         "league_size": 8,
         "format": "h2h",
-        "known_taken": {557, 565, 572, 605, 567, 627}, 
-        "known_mine": {650, 579},
-        "known_available": {608, 640, 580}    
+        "known_taken": {557, 565, 572, 605, 567, 627, 598},
+        "known_mine": {579},
+        "known_available": {608, 640, 580}
     },
 }
